@@ -183,7 +183,8 @@ function verificarPermisosAdmin(email) {
             const btnAdmin = document.createElement('button');
             btnAdmin.className = 'tab-btn';
             btnAdmin.id = 'tab-admin';
-            btnAdmin.textContent = 'Admin';
+            // Icono estático propio del sprite SVG (sin datos de usuario) — seguro con innerHTML.
+            btnAdmin.innerHTML = '<svg class="icon"><use href="#icon-shield"/></svg> Admin';
             btnAdmin.addEventListener('click', () => { switchTab('admin'); closeMobileMenu(); });
             navTabContainerAdd(btnAdmin);
         }
@@ -401,7 +402,12 @@ slider.addEventListener('input', (e) => {
     else if (amount >= 80000) state.cuposTotales = 5;
     else state.cuposTotales = 1;
     document.getElementById('rosterSizeDisplay').textContent = state.cuposTotales;
+
+    // 🎨 Rellena visualmente el track del slider hasta el valor actual (ver style.css).
+    const pct = ((amount - slider.min) / (slider.max - slider.min)) * 100;
+    slider.style.setProperty('--fill', pct + '%');
 });
+slider.dispatchEvent(new Event('input'));
 
 // --- SINCRONIZACIÓN API ESPN -> FIRESTORE ---
 async function fetchTorneoDesdeESPN() {
