@@ -62,6 +62,26 @@ function escapeHtml(texto) {
         .replace(/'/g, '&#039;');
 }
 
+// --- CONFETI: único momento "excesivo" permitido a propósito, reservado para reclamar un premio ---
+function lanzarConfeti() {
+    const colores = ['#E3A83B', '#1C5A3E', '#FBF6EC', '#E2653A'];
+    const capa = document.createElement('div');
+    capa.className = 'confetti-layer';
+    for (let i = 0; i < 46; i++) {
+        const pieza = document.createElement('span');
+        pieza.className = 'confetti-piece';
+        pieza.style.left = Math.random() * 100 + '%';
+        pieza.style.background = colores[i % colores.length];
+        pieza.style.animationDelay = (Math.random() * 0.4) + 's';
+        pieza.style.animationDuration = (2.2 + Math.random() * 1.2) + 's';
+        pieza.style.setProperty('--drift', (Math.random() * 140 - 70) + 'px');
+        pieza.style.setProperty('--spin', (Math.random() * 720 - 360) + 'deg');
+        capa.appendChild(pieza);
+    }
+    document.body.appendChild(capa);
+    setTimeout(() => capa.remove(), 3600);
+}
+
 // --- SISTEMA DE POPUPS / MODALES WOW ---
 function mostrarModal(titulo, mensaje, icono = "✨", callback = null) {
     const modal = document.getElementById('custom-modal');
@@ -163,7 +183,8 @@ function verificarPermisosAdmin(email) {
             const btnAdmin = document.createElement('button');
             btnAdmin.className = 'tab-btn';
             btnAdmin.id = 'tab-admin';
-            btnAdmin.textContent = 'Admin';
+            // Icono estático propio del sprite SVG (sin datos de usuario) — seguro con innerHTML.
+            btnAdmin.innerHTML = '<svg class="icon"><use href="#icon-shield"/></svg> Admin';
             btnAdmin.addEventListener('click', () => { switchTab('admin'); closeMobileMenu(); });
             navTabContainerAdd(btnAdmin);
         }
@@ -381,7 +402,12 @@ slider.addEventListener('input', (e) => {
     else if (amount >= 80000) state.cuposTotales = 5;
     else state.cuposTotales = 1;
     document.getElementById('rosterSizeDisplay').textContent = state.cuposTotales;
+
+    // 🎨 Rellena visualmente el track del slider hasta el valor actual (ver style.css).
+    const pct = ((amount - slider.min) / (slider.max - slider.min)) * 100;
+    slider.style.setProperty('--fill', pct + '%');
 });
+slider.dispatchEvent(new Event('input'));
 
 // --- SINCRONIZACIÓN API ESPN -> FIRESTORE ---
 async function fetchTorneoDesdeESPN() {
@@ -1372,6 +1398,7 @@ async function cargarPremios(userId) {
                         status: "pendiente",
                         created_at: serverTimestamp()
                     });
+                    lanzarConfeti();
                     mostrarModal("¡Premio Reclamado!", "Quedó registrado. Un administrador coordinará contigo la entrega.", "🎁", () => cargarPremios(userId));
                 } catch (e) {
                     mostrarModal("Error", "No se pudo registrar el reclamo. Intenta de nuevo.", "❌");
